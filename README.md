@@ -4,7 +4,27 @@ Reserve money for an AI request before sending it. After the request finishes, s
 
 The TypeScript library runs locally with zero runtime dependencies. Your application supplies prices, stores the ledger and decides when to call a provider.
 
-## Install and run locally
+## Try the $5 demo
+
+In an empty folder with Node.js 22.18 or newer, run these two commands. The [demo](examples/demo.mjs) uses fictional prices and simulated requests. You can run it without an API key.
+
+```sh
+npm install ai-spending-guard
+node node_modules/ai-spending-guard/examples/demo.mjs
+```
+
+```text
+Reserved: $0.15
+Settled: $0.04
+Remaining: $4.96
+Oversized reservation blocked: true
+```
+
+The first request reserves 15¢ and costs 4¢, so the guard releases 11¢. The next request would exceed the remaining $4.96. The guard returns `budget-exceeded` before the app sends it.
+
+If you’re trying this in an agent or batch job, [share an example](https://github.com/Enrilefty/ai-spending-guard/issues/new) of where you’d need help. A small synthetic example with token counts, rates and the result you expected is enough.
+
+## Build from source
 
 Requires Node.js 22.18 or newer and npm.
 
@@ -16,8 +36,6 @@ npm test
 npm run demo
 npm pack --dry-run
 ~~~
-
-The [demo](examples/demo.mjs) starts with a fictional $5 budget. It reserves $0.15, settles $0.04 and rejects a request that would exceed the remaining $4.96.
 
 ## Public API
 
@@ -72,8 +90,6 @@ if (reservation.ok) {
 ~~~
 
 The caller owns persistence, transactions and serialization. If multiple workers can change the same budget, serialize reserve and settle operations through a single queue, lock, transaction or compare-and-swap. Otherwise two callers can reserve from a stale ledger. Persist every successful transition before relying on it. Reuse stable unique attempt IDs to prevent duplicate attempts.
-
-The demo uses only simulated outcomes and a fictional $5 cap. It reserves and settles one sample call, then demonstrates a reservation being rejected.
 
 ## Limits
 
